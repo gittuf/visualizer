@@ -19,10 +19,12 @@ docker compose up --build
 
 ```bash
 docker build -t visualizer-go-backend -f go-backend/Dockerfile .
-# Option A: keep default internal 8080 and map to host 5000 to match frontend defaults
-docker run --rm -p 5000:8080 visualizer-go-backend
-# Option B: run on port 5000 inside the container (uses PORT)
-docker run --rm -e PORT=5000 -p 5000:5000 visualizer-go-backend
+# The backend listens on port 8080 by default, and the frontend connects to
+# http://localhost:8080 unless NEXT_PUBLIC_API_BASE_URL is set.
+docker run --rm -p 8080:8080 visualizer-go-backend
+# Optional: use a different port, e.g. 9000 (also point the frontend at it
+# via NEXT_PUBLIC_API_BASE_URL):
+docker run --rm -e PORT=9000 -p 9000:9000 visualizer-go-backend
 ```
 
 ## Manual Setup
@@ -32,14 +34,14 @@ proceeding.
 
 ### Backend
 
-First, build start the backend:
+First, start the backend:
 
-Go (Gin) on port 5000:
+Go (Gin) on port 8080 (default):
 
 ```bash
 cd go-backend
 go mod download
-PORT=5000 go run cmd/server/main.go
+go run cmd/server/main.go    # set PORT to listen on a different port
 ```
 
 ### Frontend
@@ -54,6 +56,10 @@ npm run dev                # http://localhost:3000
 
 Open http://localhost:3000 and follow the UI to fetch a repository, browse
 commits, view/compare metadata, and analyze changes.
+
+If the backend runs on a different host or port, copy `frontend/.env.example`
+to `frontend/.env.local`, set `NEXT_PUBLIC_API_BASE_URL`, and restart
+`npm run dev`.
 
 ## Frontend usage
 

@@ -38,9 +38,8 @@ go mod download
 
 ## Running Locally
 
-Configure the port in your env (defaults to 8080)
-
 ```bash
+# Listens on port 8080 by default; set PORT to use a different port.
 go run cmd/server/main.go
 ```
 
@@ -311,11 +310,12 @@ go-backend/
 │   └── server/           # Main application entry point
 ├── internal/
 │   ├── handlers/         # HTTP request handlers
+│   ├── logger/           # Structured logging
 │   ├── models/          # Data models and types
 │   ├── services/        # Business logic and Git operations
-│   └── utils/           # Helper functions and utilities
-├── tests/               # Test files
+│   └── validation/      # Repository and input validation
+├── Dockerfile            # Container image build
 ├── go.mod              # Go module definition and dependencies
 ├── go.sum              # Dependencies checksums
-└── .env                # Environment configuration
+└── README.md             # This file
 ```
