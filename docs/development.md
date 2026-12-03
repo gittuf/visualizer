@@ -14,7 +14,9 @@ intended for aiding development.
   - Lists commits
   - Fetches and decodes gittuf metadata blobs (e.g., metadata/root.json,
     metadata/targets.json)
-  - `go-backend/` Go (Gin) — default port 5000 (configurable via `PORT`)
+  - `go-backend/` Go (Gin) — default port 8080 (configurable via `PORT`)
+    (The frontend connects to `http://localhost:8080` by default, configurable
+    via `NEXT_PUBLIC_API_BASE_URL`.)
 
 ## Backend API
 
@@ -66,6 +68,11 @@ Notes:
 
 ## Configuration and CORS
 
+- API URL
+  - The frontend calls the backend at `http://localhost:8080` by default.
+    Override with `NEXT_PUBLIC_API_BASE_URL` (set in `frontend/.env.local` or
+    the shell environment before `npm run dev` / `npm run build`; see
+    `frontend/.env.example`).
 - CORS
   - Go backend: default allowed origins include `http://localhost:3000` and
     `http://localhost:5173`. Update in `cmd/server/main.go` if needed.
