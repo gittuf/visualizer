@@ -57,6 +57,8 @@ jobs:
       - name: Run build
         run: npm run build
 
-      # Run tests (if available)
-      - name: Run tests
-        run: npm test || echo "No tests yet"
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser regression tests
+        run: npm run test:e2e

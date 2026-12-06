@@ -77,8 +77,14 @@ export function useVisualizerWorkspace({
   } = useVisualizerTabs({
     activePanel,
     onReload,
-    selectedBaseVersion,
-    selectedCompareVersion,
+    comparison: {
+      baseVersionLabel: selectedBaseVersion,
+      compareVersionLabel: selectedCompareVersion,
+      baseGraph: baseCompareGraph,
+      compareGraph,
+    },
+    setSelectedBaseVersion,
+    setSelectedCompareVersion,
     setActivePanel,
     setHasCompared,
   });

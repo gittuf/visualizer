@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import type { RepositoryInfo } from "@/lib/repository-handler";
 import type { DemoVisualizerData } from "@/lib/demo-visualizer.types";
+import type { PolicyGraphCanvasVariant } from "@/screens/visualizer/policy-graph.types";
 
 export type WorkspacePanelId =
   | "graph-source"
@@ -32,6 +33,14 @@ export interface GraphWorkspaceTab {
   closable?: boolean;
   editable?: boolean;
   graphs: GraphInstance[];
+  comparison?: GraphComparison;
+}
+
+export interface GraphComparison {
+  baseVersionLabel: string;
+  compareVersionLabel: string;
+  baseGraph: PolicyGraphCanvasVariant;
+  compareGraph: PolicyGraphCanvasVariant;
 }
 
 export interface WorkspaceMenuItemConfig {
