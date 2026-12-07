@@ -47,6 +47,11 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+By default the frontend talks to the Go backend at
+[http://localhost:8080](http://localhost:8080). To point it at a different
+host or port, copy `.env.example` to `.env.local`, set
+`NEXT_PUBLIC_API_BASE_URL`, and restart `npm run dev`.
+
 ## Project Structure
 
 ```
@@ -71,7 +76,7 @@ frontend/
 │   └── visualizer/                 # Shared visualizer controls and primitives
 ├── hooks/
 │   └── visualizer/                 # Visualizer-specific hooks
-├── lib/                            # Utilities, constants, demo fixtures, and API helpers
+├── lib/                            # Utilities, constants, demo fixtures, and API helpers for the Go backend
 ├── archive/                        # Non-runtime historical code only; do not treat this as active architecture
 ├── public/                         # Static assets served by Next.js
 ├── assets/                         # Imported image assets used by the UI
