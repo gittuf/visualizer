@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { demoVisualizerData } from "@/lib/demo-visualizer-fixture";
 import type { DemoVisualizerData } from "@/lib/demo-visualizer.types";
+import type { PolicyGraphSettings } from "@/screens/visualizer/policy-graph-settings";
 import type { RepositoryInfo } from "@/lib/repository-handler";
 import {
   DetailPanelCompare,
@@ -39,12 +41,15 @@ interface WorkspaceDetailContentProps {
   onHistorySortDirectionToggle: () => void;
   selectedBaseVersion: string;
   selectedCompareVersion: string;
-  comparisonResult: VisualizerComparisonResult;
+  comparisonResult: VisualizerComparisonResult | null;
   hasCompared: boolean;
   onBaseVersionChange: (value: string) => void;
   onCompareVersionChange: (value: string) => void;
   onSwapVersions: () => void;
   onCompare: () => void;
+  settings: PolicyGraphSettings;
+  setSettings: Dispatch<SetStateAction<PolicyGraphSettings>>;
+  resetSettings: () => void;
 }
 
 export function WorkspaceDetailContent({
@@ -69,6 +74,9 @@ export function WorkspaceDetailContent({
   onCompareVersionChange,
   onSwapVersions,
   onCompare,
+  settings,
+  setSettings,
+  resetSettings,
 }: WorkspaceDetailContentProps) {
   const policyQueryDefaults =
     workspaceData?.workspaceDetails.policyQuery ??
@@ -154,7 +162,14 @@ export function WorkspaceDetailContent({
     case "metadata":
       return <DetailPanelMetadata workspaceData={workspaceData} searchQuery={searchQuery} />;
     case "settings":
-      return <DetailPanelSettings workspaceData={workspaceData} searchQuery={searchQuery} />;
+      return (
+        <DetailPanelSettings
+          settings={settings}
+          setSettings={setSettings}
+          resetSettings={resetSettings}
+          searchQuery={searchQuery}
+        />
+      );
     default:
       return null;
   }

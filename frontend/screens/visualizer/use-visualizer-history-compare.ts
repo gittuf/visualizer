@@ -76,15 +76,7 @@ export function useVisualizerHistoryCompare(
     [historyCommits, workspaceData],
   );
 
-  const baseCompareGraph = useMemo(() => {
-    const baseGraph = compareData.graphsByVersion[selectedBaseVersion];
-    return {
-      repositoryLabel:
-        baseGraph?.repositoryLabel ?? selectedBaseVersion.split(" • ")[0],
-      branchLabel: baseGraph?.branchLabel ?? "Branch: main",
-      lanes: baseGraph?.lanes,
-    };
-  }, [compareData.graphsByVersion, selectedBaseVersion]);
+  const baseCompareGraph = compareData.graphsByVersion[selectedBaseVersion];
   const comparisonResult = useMemo(
     () =>
       buildComparisonResult(
@@ -94,14 +86,7 @@ export function useVisualizerHistoryCompare(
       ),
     [compareData.graphsByVersion, selectedBaseVersion, selectedCompareVersion],
   );
-  const compareGraph = useMemo(() => {
-    return {
-      repositoryLabel: comparisonResult.compareGraph.repositoryLabel,
-      branchLabel: comparisonResult.compareGraph.branchLabel,
-      lanes: comparisonResult.compareGraph.lanes,
-      showCompareLegend: comparisonResult.compareGraph.showLegend ?? true,
-    };
-  }, [comparisonResult]);
+  const compareGraph = comparisonResult?.compareGraph;
 
   useEffect(() => {
     // History selection follows the currently sorted commit list so the detail

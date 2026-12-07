@@ -31,7 +31,7 @@ export const defaultPrincipalNames = ["Alice", "Carol", "Bob"];
 export const branchBox = { width: 140, height: 92 };
 export const fileBox = { width: 120, height: 118 };
 export const roleBox = { width: 180, height: 132 };
-export const principalBox = { width: 92, height: 108 };
+export const principalBox = { width: 90, height: 108 };
 export const scrollPadding = 96;
 
 export const DIFF_COLORS = {
@@ -64,10 +64,17 @@ export const DIFF_COLORS = {
   }
 >;
 
-export const defaultPolicyGraphVariant: Required<
-  Pick<PolicyGraphCanvasVariant, "repositoryLabel" | "repositoryLabelColor" | "branchLabel">
-> = {
+export const compareStatusLabels: Record<PolicyGraphChangeStatus, string> = {
+  added: "Added",
+  removed: "Removed",
+  modified: "Modified",
+  unchanged: "Unchanged",
+};
+
+export const defaultPolicyGraphVariant = {
   repositoryLabel: "gittuf_repo",
   repositoryLabelColor: "var(--dark-gray)",
   branchLabel: "Branch: main",
-};
+  lanes: defaultLanes,
+  principalNames: defaultPrincipalNames,
+} satisfies PolicyGraphCanvasVariant;

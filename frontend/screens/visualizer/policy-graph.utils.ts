@@ -1,5 +1,12 @@
-import { DIFF_COLORS, boundary } from "@/screens/visualizer/policy-graph.constants";
+import {
+  DIFF_COLORS,
+  boundary,
+  defaultPolicyGraphVariant,
+  principalBox,
+  roleBox,
+} from "@/screens/visualizer/policy-graph.constants";
 import type {
+  PolicyGraphCanvasVariant,
   PolicyGraphChangeStatus,
   PolicyGraphLane,
   PolicyGraphPrincipal,
@@ -88,29 +95,41 @@ export const compareStatusColors: Record<PolicyGraphChangeStatus, string> = {
   unchanged: DIFF_COLORS.unchanged.edge,
 };
 
-export function getLaneCenters(laneCount: number) {
-  if (laneCount <= 1) {
-    return [boundary.x + boundary.width / 2];
-  }
+export function resolvePolicyGraphLanes(variant: PolicyGraphCanvasVariant = defaultPolicyGraphVariant) {
+  const fallbackPrincipals = (variant.principalNames ?? []).map((name) => ({ name }));
+  return variant.lanes.map((lane) => ({ ...lane, principals: lane.principals ?? fallbackPrincipals }));
+}
 
-  // Keep multi-lane graphs visually centered while leaving enough side padding
-  // for principal spreads and freeform dragging within the dotted boundary.
-  const usableWidth = boundary.width - 420;
-  return Array.from({ length: laneCount }, (_, index) => {
-    const ratio = laneCount === 1 ? 0.5 : index / (laneCount - 1);
-    return boundary.x + 210 + usableWidth * ratio;
+export function getLaneCenters(principalOffsets: readonly number[][]) {
+  const widths = principalOffsets.map((offsets) =>
+    Math.max(roleBox.width, 2 * (offsets.at(-1) ?? 0) + principalBox.width),
+  );
+  const preferredSpacing = (boundary.width - 420) / Math.max(1, widths.length - 1);
+  let occupiedWidth = 0;
+  const centers = widths.map((width, index) => {
+    const center = index === 0
+      ? width / 2
+      : Math.max(occupiedWidth + width / 2 + 16, occupiedWidth - widths[index - 1] / 2 + preferredSpacing);
+    occupiedWidth = center + width / 2;
+    return center;
   });
+  const width = Math.max(boundary.width, occupiedWidth + 48);
+  const start = boundary.x + (width - occupiedWidth) / 2;
+  return { centers: centers.map((center) => center + start), width };
 }
 
 export function getPrincipalOffsets(principalCount: number) {
-  if (principalCount <= 1) return [0];
+  const step = principalCount === 2 ? 120 : principalBox.width;
+  return Array.from({ length: principalCount }, (_, index) =>
+    (index - (principalCount - 1) / 2) * step,
+  );
+}
 
-  // Cap the spread so larger principal groups stay inside the graph boundary
-  // without small groups compressed.
-  const maxSpread = 300;
-  const spread = Math.min(maxSpread, Math.max(120, (principalCount - 1) * 90));
-  const start = -spread / 2;
-  const step = spread / (principalCount - 1);
-
-  return Array.from({ length: principalCount }, (_, index) => start + step * index);
+export function getPolicyGraphNodePresence(variants: readonly PolicyGraphCanvasVariant[]) {
+  const lanes = variants.flatMap(resolvePolicyGraphLanes);
+  return {
+    hasLanes: lanes.length > 0,
+    hasPrincipals: lanes.some(({ principals }) => principals.length > 0),
+    hasApprovals: lanes.some(({ approvals }) => approvals.trim().length > 0),
+  };
 }
