@@ -1,19 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import type { PolicyGraphSettings } from "@/screens/visualizer/policy-graph-settings";
+import { compareStatusColors } from "@/screens/visualizer/policy-graph.utils";
 import { PolicyGraphCanvas } from "@/screens/visualizer/policy-graph-canvas";
 import type { PolicyGraphCanvasVariant } from "@/screens/visualizer/policy-graph.types";
 
 interface WorkspaceCompareCanvasProps {
+  settings: PolicyGraphSettings;
   baseVersionLabel: string;
   compareVersionLabel: string;
-  baseGraph: PolicyGraphCanvasVariant;
-  compareGraph: PolicyGraphCanvasVariant;
+  baseGraph?: PolicyGraphCanvasVariant;
+  compareGraph?: PolicyGraphCanvasVariant;
   zoom: number;
   searchQuery?: string;
 }
 
 export function WorkspaceCompareCanvas({
+  settings,
   baseVersionLabel,
   compareVersionLabel,
   baseGraph,
@@ -25,67 +29,59 @@ export function WorkspaceCompareCanvas({
   const [compareOffset, setCompareOffset] = useState({ x: 0, y: 0 });
 
   return (
-    <div className="relative h-full bg-[linear-gradient(to_right,rgba(4,8,14,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(4,8,14,0.06)_1px,transparent_1px)] bg-[size:24px_24px]">
-      <div className="h-full w-full overflow-auto">
-        <div className="flex min-h-full min-w-full w-max items-start gap-2 overflow-visible p-4">
-          <div className="w-[980px] shrink-0 overflow-visible">
-            <div className="h-[980px] w-[980px] overflow-visible">
-              <PolicyGraphCanvas
-                graphId="compare-base"
-                zoom={zoom}
-                viewportWidth={980}
-                viewportHeight={980}
-                offset={baseOffset}
-                onOffsetChange={setBaseOffset}
-                allowOverflowDrag
-                variant={{
-                  ...baseGraph,
-                  repositoryLabel: `Base version: ${baseVersionLabel}`,
-                }}
-                searchQuery={searchQuery}
-              />
-            </div>
-          </div>
-          <div className="w-[980px] shrink-0 overflow-visible">
-            <div className="h-[980px] w-[980px] overflow-visible">
-              <PolicyGraphCanvas
-                graphId="compare-target"
-                zoom={zoom}
-                viewportWidth={980}
-                viewportHeight={980}
-                offset={compareOffset}
-                onOffsetChange={setCompareOffset}
-                allowOverflowDrag
-                variant={{
-                  ...compareGraph,
-                  repositoryLabel: `Compare version: ${compareVersionLabel}`,
-                }}
-                searchQuery={searchQuery}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div className="pointer-events-none absolute inset-0 z-30">
-        <div className="absolute bottom-6 left-6 border border-(--dark-gray) bg-transparent px-4 py-3">
-          <div className="space-y-2.5 text-[14px] leading-[1.35] text-black">
-            {[
-              ["Added", "var(--approve-color)"],
-              ["Removed", "var(--reject-color)"],
-              ["Modified", "var(--modified-color)"],
-              ["Unchanged", "var(--dark-gray)"],
-            ].map(([label, color]) => (
-              <div key={label} className="flex items-center gap-3">
-                <span
-                  className="size-3.5 rounded-full"
-                  style={{ backgroundColor: color }}
-                />
-                <span>{label}</span>
-              </div>
-            ))}
+    <div className="relative flex h-full flex-col bg-[linear-gradient(to_right,rgba(4,8,14,0.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(4,8,14,0.06)_1px,transparent_1px)] bg-[size:24px_24px]">
+      <aside aria-label="Comparison status" className="border-b border-(--dark-gray) bg-white px-4 py-2 text-sm text-black">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {Object.entries(compareStatusColors).map(([status, color]) => (
+            <li key={status} className="flex items-center gap-2 capitalize">
+              <span aria-hidden="true" className="size-3 rounded-full" style={{ backgroundColor: color }} />
+              {status}
+            </li>
+          ))}
+        </ul>
+      </aside>
+      {baseGraph && compareGraph ? (
+        <div className="min-h-0 w-full flex-1 overflow-auto">
+          <div className="flex min-h-full min-w-full w-max items-start gap-2 overflow-visible p-4">
+            <PolicyGraphCanvas
+              graphId="compare-base"
+              settings={settings}
+              zoom={zoom}
+              viewportWidth={980}
+              viewportHeight={980}
+              offset={baseOffset}
+              onOffsetChange={setBaseOffset}
+              allowOverflowDrag
+              showComparisonStatus
+              variant={{
+                ...baseGraph,
+                repositoryLabel: `Base version: ${baseVersionLabel}`,
+              }}
+              searchQuery={searchQuery}
+            />
+            <PolicyGraphCanvas
+              graphId="compare-target"
+              settings={settings}
+              zoom={zoom}
+              viewportWidth={980}
+              viewportHeight={980}
+              offset={compareOffset}
+              onOffsetChange={setCompareOffset}
+              allowOverflowDrag
+              showComparisonStatus
+              variant={{
+                ...compareGraph,
+                repositoryLabel: `Compare version: ${compareVersionLabel}`,
+              }}
+              searchQuery={searchQuery}
+            />
           </div>
         </div>
-      </div>
+      ) : (
+        <p role="status" className="p-4 text-sm text-(--dark-gray)">
+          Policy data for one or both selected versions is unavailable.
+        </p>
+      )}
     </div>
   );
 }

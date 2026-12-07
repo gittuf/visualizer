@@ -5,27 +5,29 @@ import emptyIcon from "@/assets/empty.png";
 import greenCheckboxIcon from "@/assets/green_check_box.png";
 import { SearchHighlightText } from "@/components/visualizer/detail/detail-text-sections";
 
-export function SegmentedControl({
+export function SegmentedControl<T extends string>({
   options,
   selected,
   onChange,
 }: {
-  options: string[];
-  selected: string;
-  onChange?: (option: string) => void;
+  options: readonly { value: T; label: string }[];
+  selected: T;
+  onChange?: (option: T) => void;
 }) {
   return (
     <div className="flex w-full overflow-hidden rounded-xs border border-(--secondary-color)">
-      {options.map((option) => (
+      {options.map(({ value, label }) => (
         <button
-          key={option}
+          key={value}
           type="button"
-          onClick={() => onChange?.(option)}
-          className={`flex-1 px-4 py-2 text-[12px] font-medium transition-colors duration-150 ${
-            option === selected ? "bg-(--dark-gray) text-white" : "bg-white text-black"
+          disabled={!onChange}
+          aria-pressed={value === selected}
+          onClick={() => onChange?.(value)}
+          className={`flex-1 px-4 py-2 text-[12px] font-medium transition-colors duration-150 disabled:opacity-60 ${
+            value === selected ? "bg-(--dark-gray) text-white" : "bg-white text-black"
           }`}
         >
-          {option}
+          {label}
         </button>
       ))}
     </div>
@@ -46,8 +48,11 @@ export function ToggleRow({
   return (
     <button
       type="button"
+      disabled={!onToggle}
+      role="switch"
+      aria-checked={enabled}
       onClick={onToggle}
-      className="flex w-full items-center justify-between gap-4 pl-4 text-left"
+      className="flex w-full items-center justify-between gap-4 pl-4 text-left disabled:opacity-60"
     >
       <SearchHighlightText
         text={label}
@@ -83,8 +88,11 @@ export function CheckboxRow({
   return (
     <button
       type="button"
+      disabled={!onToggle}
+      role="checkbox"
+      aria-checked={checked}
       onClick={onToggle}
-      className="flex items-center gap-3 pl-4 text-left"
+      className="flex items-center gap-3 pl-4 text-left disabled:opacity-60"
     >
       <Image
         src={checked ? greenCheckboxIcon : emptyIcon}

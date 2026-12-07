@@ -1,6 +1,5 @@
 "use client";
 
-import { boundary, layoutHeight, layoutWidth } from "@/screens/visualizer/policy-graph.constants";
 import {
   compareStatusColors,
   getEdgeColor,
@@ -9,6 +8,9 @@ import type { PolicyGraphEdge } from "@/screens/visualizer/policy-graph.types";
 
 interface PolicyGraphSvgProps {
   boundaryFill: string;
+  boundary: { x: number; y: number; width: number; height: number };
+  width: number;
+  height: number;
   graphId: string;
   isDraggingBoundary: boolean;
   paths: PolicyGraphEdge[];
@@ -16,27 +18,25 @@ interface PolicyGraphSvgProps {
 
 export function PolicyGraphSvg({
   boundaryFill,
+  boundary,
+  width,
+  height,
   graphId,
   isDraggingBoundary,
   paths,
 }: PolicyGraphSvgProps) {
   return (
     <svg
+      aria-hidden="true"
       className="pointer-events-none absolute inset-0 h-full w-full"
-      viewBox={`0 0 ${layoutWidth} ${layoutHeight}`}
+      viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="xMidYMin meet"
     >
       <defs>
-        {[
-          { id: "default", color: "var(--tertiary-color)" },
-          ...Object.entries(compareStatusColors).map(([id, color]) => ({
-            id,
-            color,
-          })),
-        ].map((marker) => (
+        {Object.entries(compareStatusColors).map(([status, color]) => (
           <marker
-            key={marker.id}
-            id={`policy-arrow-${graphId}-${marker.id}`}
+            key={status}
+            id={`policy-arrow-${graphId}-${status}`}
             markerWidth="10"
             markerHeight="10"
             refX="8"
@@ -46,7 +46,7 @@ export function PolicyGraphSvg({
             <path
               d="M1,1 L8,5 L1,9"
               fill="none"
-              stroke={marker.color}
+              stroke={color}
               strokeWidth="1.5"
               strokeLinecap="round"
             />
@@ -72,11 +72,7 @@ export function PolicyGraphSvg({
           stroke={getEdgeColor(path.changeType)}
           strokeWidth="1.5"
           fill="none"
-          markerEnd={
-            path.arrow
-              ? `url(#policy-arrow-${graphId}-${path.changeType})`
-              : undefined
-          }
+          markerEnd={`url(#policy-arrow-${graphId}-${path.changeType})`}
         />
       ))}
     </svg>

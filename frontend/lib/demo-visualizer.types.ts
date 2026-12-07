@@ -1,3 +1,4 @@
+import type { PolicyGraphSettings } from "@/screens/visualizer/policy-graph-settings"
 import type { Commit, JsonObject } from "@/lib/types"
 import type { RepositoryInfo } from "@/lib/repository-handler"
 
@@ -112,7 +113,6 @@ export interface DemoCompareGraph {
   repositoryLabel?: string
   branchLabel?: string
   lanes: DemoCompareGraphLane[]
-  showLegend?: boolean
 }
 
 export interface DemoCompareData {
@@ -143,32 +143,13 @@ export interface DemoMetadataPanelData {
   }>
 }
 
-export interface DemoSettingsData {
-  detailLevels: string[]
-  selectedDetailLevel: string
-  layoutDirections: string[]
-  selectedLayoutDirection: string
-  visibleNodeTypes: Array<{
-    label: string
-    checked: boolean
-  }>
-  labels: Array<{
-    label: string
-    enabled: boolean
-  }>
-  dataOptions: Array<{
-    label: string
-    enabled: boolean
-  }>
-}
-
 export interface DemoWorkspaceDetails {
   graphSource: DemoGraphSourceData
   policyQuery: DemoPolicyQueryData
   history: DemoCommitHistoryData
   compare: DemoCompareData
   metadata: DemoMetadataPanelData
-  settings: DemoSettingsData
+  settings: PolicyGraphSettings
 }
 
 export interface DemoVisualizerData {

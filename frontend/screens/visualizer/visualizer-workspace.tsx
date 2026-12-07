@@ -14,6 +14,7 @@ import {
   WorkspaceHistoryTimelineStrip as HistoryTimelineStrip,
 } from "@/screens/visualizer/history-canvas";
 import { useVisualizerWorkspace } from "@/screens/visualizer/use-visualizer-workspace";
+import { PolicyGraphLegend } from "@/screens/visualizer/policy-graph-legend";
 import { PolicyGraphCanvas } from "@/screens/visualizer/policy-graph-canvas";
 import { WorkspaceActionButton } from "@/components/visualizer/workspace-action-button";
 import { WorkspaceBottomBar } from "@/components/visualizer/workspace-bottom-bar";
@@ -90,6 +91,9 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
     setSelectedCompareVersion,
     setHasCompared,
     visualizerMenuItems,
+    settings,
+    setSettings,
+    resetSettings,
   } = useVisualizerWorkspace(props);
 
   return (
@@ -214,6 +218,9 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
                     setHasCompared(false);
                   }}
                   onCompare={handleGenerateCompareGraph}
+                  settings={settings}
+                  setSettings={setSettings}
+                  resetSettings={resetSettings}
                 />
               </ScrollArea>
             </section>
@@ -319,6 +326,7 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
 
                 {isHistoryPanel ? (
                   <HistoryCanvas
+                    settings={settings}
                     commits={historyCommits}
                     activeCommitId={activeHistoryCommitId}
                     zoom={graphZoom}
@@ -327,6 +335,7 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
                 ) : isComparePanel ? (
                   hasCompared ? (
                     <CompareCanvas
+                      settings={settings}
                       baseVersionLabel={selectedBaseVersion}
                       compareVersionLabel={selectedCompareVersion}
                       baseGraph={baseCompareGraph}
@@ -347,31 +356,28 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
                         <div className="flex min-h-full min-w-full w-max items-start gap-6 p-6">
                           {activeGraphTab?.graphs.length ? (
                             activeGraphTab.graphs.map((graph) => (
-                              <div
+                              <PolicyGraphCanvas
                                 key={graph.id}
-                                className="h-[980px] w-[980px] shrink-0"
-                              >
-                                <PolicyGraphCanvas
-                                  graphId={graph.id}
-                                  zoom={graphZoom}
-                                  searchQuery={graphSearchQuery}
-                                  viewportWidth={980}
-                                  viewportHeight={Math.max(
-                                    graphViewportSize.height - 48,
-                                    720,
-                                  )}
-                                  offset={graph.offset}
-                                  onOffsetChange={(nextOffset) =>
-                                    handleGraphOffsetChange(
-                                      graph.id,
-                                      nextOffset,
-                                    )
-                                  }
-                                  onDelete={() =>
-                                    handleDeleteGraphInstance(graph.id)
-                                  }
-                                />
-                              </div>
+                                graphId={graph.id}
+                                zoom={graphZoom}
+                                searchQuery={graphSearchQuery}
+                                viewportWidth={980}
+                                viewportHeight={Math.max(
+                                  graphViewportSize.height - 48,
+                                  720,
+                                )}
+                                offset={graph.offset}
+                                onOffsetChange={(nextOffset) =>
+                                  handleGraphOffsetChange(
+                                    graph.id,
+                                    nextOffset,
+                                  )
+                                }
+                                settings={settings}
+                                onDelete={() =>
+                                  handleDeleteGraphInstance(graph.id)
+                                }
+                              />
                             ))
                           ) : (
                             <div className="min-h-[980px] min-w-[980px] shrink-0" />
@@ -381,6 +387,17 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
                     </ScrollArea>
                   </div>
                 )}
+                {settings.showNodeLegend &&
+                  (isHistoryPanel
+                    ? historyCommits.length > 0
+                    : isComparePanel
+                      ? hasCompared && comparisonResult !== null
+                      : Boolean(activeGraphTab?.graphs.length)) && (
+                    <PolicyGraphLegend
+                      settings={settings}
+                      comparison={isComparePanel && baseCompareGraph && compareGraph ? [baseCompareGraph, compareGraph] : undefined}
+                    />
+                  )}
               </div>
             </section>
           </ResizablePanel>

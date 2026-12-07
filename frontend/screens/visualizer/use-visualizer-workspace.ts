@@ -10,6 +10,7 @@ import { useGraphViewport } from "@/screens/visualizer/use-graph-viewport";
 import { useVisualizerHistoryCompare } from "@/screens/visualizer/use-visualizer-history-compare";
 import { useVisualizerLayout } from "@/screens/visualizer/use-visualizer-layout";
 import { useVisualizerTabs } from "@/screens/visualizer/use-visualizer-tabs";
+import { useVisualizerSettings } from "@/screens/visualizer/use-visualizer-settings";
 
 export function useVisualizerWorkspace({
   workspaceData,
@@ -19,6 +20,11 @@ export function useVisualizerWorkspace({
   const [detailSearchQuery, setDetailSearchQuery] = useState("");
   const [graphZoom, setGraphZoom] = useState(0.75);
   const [graphSearchQuery, setGraphSearchQuery] = useState("");
+  const {
+    settings,
+    setSettings,
+    resetSettings,
+  } = useVisualizerSettings(workspaceData);
   const {
     defaultLayout,
     detailPanelRef,
@@ -159,5 +165,8 @@ export function useVisualizerWorkspace({
     setSelectedCompareVersion,
     setHasCompared,
     visualizerMenuItems,
+    settings,
+    setSettings,
+    resetSettings,
   };
 }

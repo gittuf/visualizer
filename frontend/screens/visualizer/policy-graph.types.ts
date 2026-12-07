@@ -26,15 +26,13 @@ export interface PolicyGraphLane {
 export interface PolicyGraphCanvasVariant {
   repositoryLabel?: string;
   branchLabel?: string;
-  lanes?: PolicyGraphLane[];
+  lanes: PolicyGraphLane[];
   principalNames?: string[];
   boundaryFill?: string;
   repositoryLabelColor?: string;
-  showCompareLegend?: boolean;
 }
 
 export interface PolicyGraphEdge {
   d: string;
-  arrow: boolean;
   changeType: PolicyGraphChangeStatus;
 }

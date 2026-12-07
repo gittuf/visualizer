@@ -7,9 +7,12 @@ import type {
   HistorySortField,
   HistoryTimelineCommit,
 } from "@/screens/visualizer/history.types";
+import type { PolicyGraphSettings } from "@/screens/visualizer/policy-graph-settings";
+import { defaultPolicyGraphVariant } from "@/screens/visualizer/policy-graph.constants";
 import { PolicyGraphCanvas } from "@/screens/visualizer/policy-graph-canvas";
 
 interface WorkspaceHistoryCanvasProps {
+  settings: PolicyGraphSettings;
   commits: HistoryTimelineCommit[];
   activeCommitId: string | null;
   zoom: number;
@@ -155,6 +158,7 @@ export function WorkspaceHistoryTimelineStrip({
 }
 
 export function WorkspaceHistoryCanvas({
+  settings,
   commits,
   activeCommitId,
   zoom,
@@ -190,10 +194,11 @@ export function WorkspaceHistoryCanvas({
                 graphRefs.current[commit.id] = node;
               }}
               data-commit-id={commit.id}
-              className="relative h-[980px] w-[980px] shrink-0 overflow-visible"
+              className="relative shrink-0 overflow-visible"
             >
               <PolicyGraphCanvas
                 graphId={`history-${commit.id}`}
+                settings={settings}
                 zoom={zoom}
                 viewportWidth={historyCanvasWidth}
                 viewportHeight={historyCanvasHeight}
@@ -207,6 +212,7 @@ export function WorkspaceHistoryCanvas({
                 }}
                 allowOverflowDrag
                 variant={{
+                  ...defaultPolicyGraphVariant,
                   repositoryLabel: commit.hash.slice(0, 7),
                   repositoryLabelColor:
                     commit.id === activeCommitId

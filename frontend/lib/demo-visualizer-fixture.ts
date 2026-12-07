@@ -408,27 +408,10 @@ export const demoVisualizerData: DemoVisualizerData = {
       ],
     },
     settings: {
-      detailLevels: ["Simple", "Detailed"],
-      selectedDetailLevel: "Simple",
-      layoutDirections: ["Top → Bottom", "Left →right"],
-      selectedLayoutDirection: "Top → Bottom",
-      visibleNodeTypes: [
-        { label: "File rules", checked: true },
-        { label: "Roles", checked: true },
-        { label: "Principals", checked: true },
-        { label: "Thresholds", checked: true },
-        { label: "Signatures", checked: false },
-        { label: "Expiration", checked: false },
-      ],
-      labels: [
-        { label: "show edge labels", enabled: true },
-        { label: "show approval counts", enabled: true },
-        { label: "show legend", enabled: false },
-      ],
-      dataOptions: [
-        { label: "Use latest policy by default", enabled: true },
-        { label: "Show raw metadata warnings", enabled: false },
-      ],
+      direction: "vertical",
+      visibility: { file: true, role: true, principal: true, threshold: true },
+      showApprovalCounts: true,
+      showNodeLegend: false,
     },
   },
   metadataOverview: {

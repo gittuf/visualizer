@@ -160,9 +160,13 @@ export function buildComparisonResult(
   baseGraph: DemoCompareGraph | undefined,
   compareGraph: DemoCompareGraph | undefined,
   compareVersionLabel: string,
-): VisualizerComparisonResult {
-  const baseLanes = baseGraph?.lanes ?? [];
-  const compareLanes = compareGraph?.lanes ?? [];
+): VisualizerComparisonResult | null {
+  if (!baseGraph || !compareGraph || !Array.isArray(baseGraph.lanes) || !Array.isArray(compareGraph.lanes)) {
+    return null;
+  }
+
+  const baseLanes = baseGraph.lanes;
+  const compareLanes = compareGraph.lanes;
   const baseLaneMap = new Map(baseLanes.map((lane) => [lane.key, lane]));
   const compareLaneMap = new Map(compareLanes.map((lane) => [lane.key, lane]));
   const orderedLaneKeys = [
@@ -213,9 +217,8 @@ export function buildComparisonResult(
     ],
     compareGraph: {
       repositoryLabel:
-        compareGraph?.repositoryLabel ?? compareVersionLabel.split(" • ")[0],
-      branchLabel: compareGraph?.branchLabel ?? "Branch: main",
-      showLegend: true,
+        compareGraph.repositoryLabel ?? compareVersionLabel.split(" • ")[0],
+      branchLabel: compareGraph.branchLabel ?? "Branch: main",
       lanes,
     },
   };

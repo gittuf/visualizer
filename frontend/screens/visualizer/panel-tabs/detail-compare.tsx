@@ -21,7 +21,7 @@ interface DetailPanelCompareProps {
   searchQuery?: string;
   selectedBaseVersion: string;
   selectedCompareVersion: string;
-  comparisonResult: VisualizerComparisonResult;
+  comparisonResult: VisualizerComparisonResult | null;
   hasCompared: boolean;
   onBaseVersionChange: (value: string) => void;
   onCompareVersionChange: (value: string) => void;
@@ -92,7 +92,7 @@ export function DetailPanelCompare({
           }}
         />
       </div>
-      {hasCompared ? (
+      {hasCompared && comparisonResult ? (
         <section className="space-y-4 py-4">
           <SectionBulletLabel label="Changed metadata" searchQuery={searchQuery} />
           <div className="space-y-2 pl-4 text-[12px]">
