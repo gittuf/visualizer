@@ -28,10 +28,15 @@ const selectedCommitColor = "var(--selected-color-50)";
 const selectedGraphColor = "var(--selected-color-50)";
 
 function formatHistoryDate(date: string) {
+  const parsedDate = new Date(date);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return date || "Unknown date";
+  }
+
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
     day: "numeric",
-  }).format(new Date(date));
+  }).format(parsedDate);
 }
 
 export function getHistoryTimelineCommits(
@@ -80,9 +85,13 @@ export function sortHistoryTimelineCommits(
     return isAscending ? sortedCommits : sortedCommits.reverse();
   }
 
-  sortedCommits.sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
+  sortedCommits.sort((a, b) => {
+    const aTime = new Date(a.date).getTime();
+    const bTime = new Date(b.date).getTime();
+    const safeATime = Number.isNaN(aTime) ? 0 : aTime;
+    const safeBTime = Number.isNaN(bTime) ? 0 : bTime;
+    return safeATime - safeBTime;
+  });
 
   return isAscending ? sortedCommits : sortedCommits.reverse();
 }
