@@ -4,6 +4,7 @@
 package main
 
 import (
+	"errors"
 	"log"
 	"os"
 
@@ -17,7 +18,7 @@ import (
 
 func main() {
 	err := godotenv.Load()
-	if err != nil {
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		log.Fatal("Error loading .env file")
 	}
 
