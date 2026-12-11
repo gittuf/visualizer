@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
   compareTabId,
   historyTabId,
 } from "@/screens/visualizer/visualizer.constants";
 import type {
+  GraphComparison,
   GraphWorkspaceTab,
   WorkspacePanelId,
 } from "@/screens/visualizer/visualizer.types";
@@ -13,8 +14,9 @@ import type {
 interface UseVisualizerTabsOptions {
   activePanel: WorkspacePanelId;
   onReload: () => void;
-  selectedBaseVersion: string;
-  selectedCompareVersion: string;
+  comparison: GraphComparison;
+  setSelectedBaseVersion: (version: string) => void;
+  setSelectedCompareVersion: (version: string) => void;
   setActiveGraphTabId?: (tabId: string) => void;
   setActivePanel: (panelId: WorkspacePanelId) => void;
   setHasCompared: (value: boolean) => void;
@@ -23,8 +25,9 @@ interface UseVisualizerTabsOptions {
 export function useVisualizerTabs({
   activePanel,
   onReload,
-  selectedBaseVersion,
-  selectedCompareVersion,
+  comparison,
+  setSelectedBaseVersion,
+  setSelectedCompareVersion,
   setActivePanel,
   setHasCompared,
 }: UseVisualizerTabsOptions) {
@@ -90,12 +93,6 @@ export function useVisualizerTabs({
     onReload();
   };
 
-  const compareTabLabel = useMemo(
-    () =>
-      `Compare ${selectedBaseVersion.split(" • ")[0]} vs ${selectedCompareVersion.split(" • ")[0]}`,
-    [selectedBaseVersion, selectedCompareVersion],
-  );
-
   const handleGenerateCompareGraph = () => {
     const nextCompareTabId = `${compareTabId}-${nextCompareTabNumberRef.current++}`;
 
@@ -103,10 +100,12 @@ export function useVisualizerTabs({
       ...currentTabs,
       {
         id: nextCompareTabId,
-        label: compareTabLabel,
+        label: `Compare ${comparison.baseVersionLabel.split(" • ")[0]} vs ${comparison.compareVersionLabel.split(" • ")[0]}`,
         closable: true,
         editable: false,
         graphs: [],
+        // Keep generated canvases independent of subsequent form selections.
+        comparison,
       },
     ]);
     setHasCompared(true);
@@ -141,7 +140,7 @@ export function useVisualizerTabs({
 
     if (tabId === activeGraphTabId) {
       const fallbackTab = nextTabs[Math.max(0, tabIndex - 1)] ?? nextTabs[0];
-      setActiveGraphTabId(fallbackTab.id);
+      handleBottomTabSelect(fallbackTab.id);
     }
   };
 
@@ -192,6 +191,12 @@ export function useVisualizerTabs({
     }
 
     if (tabId.startsWith(compareTabId)) {
+      const savedComparison = graphTabs.find((tab) => tab.id === tabId)?.comparison;
+      if (savedComparison) {
+        setSelectedBaseVersion(savedComparison.baseVersionLabel);
+        setSelectedCompareVersion(savedComparison.compareVersionLabel);
+        setHasCompared(true);
+      }
       setActivePanel("compare");
       setActiveGraphTabId(tabId);
       return;

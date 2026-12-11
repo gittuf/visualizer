@@ -53,9 +53,7 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
     activeLabel,
     activePanel,
     activePanelIcon,
-    baseCompareGraph,
     comparisonResult,
-    compareGraph,
     defaultLayout,
     detailHistoryCommits,
     detailPanelRef,
@@ -334,12 +332,12 @@ export default function VisualizerWorkspace(props: VisualizerWorkspaceProps) {
                     graphVariantsByCommit={graphVariantsByCommit}
                   />
                 ) : isComparePanel ? (
-                  hasCompared ? (
+                  activeGraphTab?.comparison ? (
                     <CompareCanvas
-                      baseVersionLabel={selectedBaseVersion}
-                      compareVersionLabel={selectedCompareVersion}
-                      baseGraph={baseCompareGraph}
-                      compareGraph={compareGraph}
+                      baseVersionLabel={activeGraphTab.comparison.baseVersionLabel}
+                      compareVersionLabel={activeGraphTab.comparison.compareVersionLabel}
+                      baseGraph={activeGraphTab.comparison.baseGraph}
+                      compareGraph={activeGraphTab.comparison.compareGraph}
                       zoom={graphZoom}
                       searchQuery={graphSearchQuery}
                     />
