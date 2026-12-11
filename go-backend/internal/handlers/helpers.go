@@ -95,11 +95,10 @@ func writeMetadataError(c *gin.Context, action string, err error) {
 	status := http.StatusInternalServerError
 	if errors.Is(err, object.ErrFileNotFound) {
 		status = http.StatusNotFound
-	}else if errors.Is(err,services.ErrInvalidCommitHash){
-	
-		status=http.StatusBadRequest;
+	} else if errors.Is(err, services.ErrInvalidCommitHash) {
+
+		status = http.StatusBadRequest
 	}
-	
 
 	c.JSON(status, models.ErrorResponse{
 		Error:   action,
