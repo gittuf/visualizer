@@ -9,13 +9,14 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-
+	"encoding/hex"
 	"github.com/gittuf/visualizer/go-backend/internal/logger"
 	"github.com/gittuf/visualizer/go-backend/internal/models"
 	"github.com/go-git/go-git/v5"
 	"github.com/go-git/go-git/v5/plumbing"
 	"github.com/go-git/go-git/v5/plumbing/object"
 )
+var ErrInvalidCommitHash = errors.New("invalid commit hash: must be a 40-character hexadecimal string")
 
 // Extract and decode a metadata JSON file from a specific commit
 func DecodeMetadataBlob(repoPath, commitHash, metadataFilename string) (models.MetadataResponse, error) {
@@ -25,7 +26,13 @@ func DecodeMetadataBlob(repoPath, commitHash, metadataFilename string) (models.M
 	if err != nil {
 		return nil, fmt.Errorf("failed to open repository: %w", err)
 	}
-
+	if len(commitHash) !=40 {
+		return nil , ErrInvalidCommitHash
+	}
+	_, decodeErr := hex.DecodeString(commitHash)
+	if decodeErr !=nil{
+		return nil, ErrInvalidCommitHash
+	}
 	hash := plumbing.NewHash(commitHash)
 	commit, err := repo.CommitObject(hash)
 	if err != nil {
