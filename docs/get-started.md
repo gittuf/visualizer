@@ -8,20 +8,23 @@ manually.
 
 Ensure that you have [Docker] installed on your computer before proceeding.
 
-### Frontend
+### Full Stack (Docker Compose)
+
+Create a `go-backend/.env` file if one does not already exist (for example, `PORT=8080`), then build and start both the frontend and Go backend together from the repository root:
 
 ```bash
 docker compose up --build
-# App at http://localhost:3000
+# Frontend at http://localhost:3000
+# Backend API at http://localhost:8080 (wired via NEXT_PUBLIC_API_BASE_URL)
 ```
 
-### Backend
+### Backend (Standalone Container)
 
 ```bash
-docker build -t visualizer-go-backend -f go-backend/Dockerfile .
-# Option A: keep default internal 8080 and map to host 5000 to match frontend defaults
-docker run --rm -p 5000:8080 visualizer-go-backend
-# Option B: run on port 5000 inside the container (uses PORT)
+docker build -t visualizer-go-backend ./go-backend
+# Default port 8080 matches frontend defaults
+docker run --rm -p 8080:8080 visualizer-go-backend
+# Or override the port with PORT
 docker run --rm -e PORT=5000 -p 5000:5000 visualizer-go-backend
 ```
 
