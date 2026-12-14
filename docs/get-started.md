@@ -18,7 +18,7 @@ docker compose up --build
 ### Backend
 
 ```bash
-docker build -t visualizer-go-backend -f go-backend/Dockerfile .
+docker build -t visualizer-go-backend go-backend
 # Option A: keep default internal 8080 and map to host 5000 to match frontend defaults
 docker run --rm -p 5000:8080 visualizer-go-backend
 # Option B: run on port 5000 inside the container (uses PORT)
