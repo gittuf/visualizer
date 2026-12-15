@@ -135,20 +135,27 @@ export function useVisualizerTabs({
     if (graphTabs.length <= 1) return;
 
     const tabIndex = graphTabs.findIndex((tab) => tab.id === tabId);
+    if (tabIndex === -1) return;
+
     const nextTabs = graphTabs.filter((tab) => tab.id !== tabId);
 
     setGraphTabs(nextTabs);
 
     if (tabId === activeGraphTabId) {
       const fallbackTab = nextTabs[Math.max(0, tabIndex - 1)] ?? nextTabs[0];
-      setActiveGraphTabId(fallbackTab.id);
+      if (fallbackTab) {
+        handleBottomTabSelect(fallbackTab.id);
+      }
     }
   };
 
   const handleTabRename = (tabId: string, nextLabel: string) => {
+    const trimmedLabel = nextLabel.trim();
+    if (!trimmedLabel) return;
+
     setGraphTabs((currentTabs) =>
       currentTabs.map((tab) =>
-        tab.id === tabId ? { ...tab, label: nextLabel } : tab,
+        tab.id === tabId ? { ...tab, label: trimmedLabel } : tab,
       ),
     );
   };
