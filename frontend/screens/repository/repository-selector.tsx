@@ -10,6 +10,10 @@ import spinnerIcon from "@/assets/spinner.png"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import type { RepositoryInfo } from "@/lib/repository-handler"
+import {
+  parseLocalRepositoryInput,
+  parseRemoteRepositoryInput,
+} from "@/lib/repository-input"
 
 interface RepositorySelectorProps {
   onRepositorySelect: (info: RepositoryInfo) => void
@@ -30,11 +34,6 @@ const SURFACE_BORDER = "var(--secondary-color)"
 const CONTROL_BORDER = "var(--tertiary-color)"
 const PARAGRAPH_COLOR = "var(--dark-gray)"
 const BUTTON_COLOR = "var(--secondary-color)"
-const REMOTE_REPOSITORY_HOSTS = {
-  "github.com": "GitHub",
-  "gitlab.com": "GitLab",
-  "bitbucket.org": "Bitbucket",
-} as const
 
 function StepIndicator({ step }: { step: number }) {
   return (
@@ -70,42 +69,13 @@ export default function RepositorySelector({
   const handleRemoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!remoteUrl.trim()) {
+    const parsed = parseRemoteRepositoryInput(remoteUrl)
+    if (!parsed.ok) {
       setValidationStatus({
         isValid: false,
-        message: "Please enter a repository URL.",
+        message: parsed.error,
       })
       return
-    }
-
-    const normalizedUrl = /^https?:\/\//i.test(remoteUrl.trim()) ? remoteUrl.trim() : `https://${remoteUrl.trim()}`
-    let validatedHost: keyof typeof REMOTE_REPOSITORY_HOSTS | null = null
-
-    try {
-      const url = new URL(normalizedUrl)
-      const normalizedHost = url.hostname.toLowerCase()
-
-      if (!(normalizedHost in REMOTE_REPOSITORY_HOSTS)) {
-        setValidationStatus({
-          isValid: false,
-          message: "Please enter a GitHub, GitLab, or Bitbucket repository URL.",
-        })
-        return
-      }
-
-      validatedHost = normalizedHost as keyof typeof REMOTE_REPOSITORY_HOSTS
-    } catch {
-      setValidationStatus({
-        isValid: false,
-        message: "Please enter a valid URL.",
-      })
-      return
-    }
-
-    const repoInfo: RepositoryInfo = {
-      type: "remote",
-      path: normalizedUrl,
-      name: normalizedUrl.split("/").pop()?.replace(".git", "") || "Unknown Repository",
     }
 
     setValidationStatus({
@@ -113,29 +83,24 @@ export default function RepositorySelector({
       message: "Repository URL validated successfully.",
       details: {
         type: "remote",
-        platform: validatedHost ? REMOTE_REPOSITORY_HOSTS[validatedHost] : undefined,
-        url: normalizedUrl,
+        platform: parsed.platform,
+        url: parsed.normalizedUrl,
       },
     })
 
-    onRepositorySelect(repoInfo)
+    onRepositorySelect(parsed.repository)
   }
 
   const handleLocalSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!localPath.trim()) {
+    const parsed = parseLocalRepositoryInput(localPath)
+    if (!parsed.ok) {
       setValidationStatus({
         isValid: false,
-        message: "Please enter a local repository path.",
+        message: parsed.error,
       })
       return
-    }
-
-    const repoInfo: RepositoryInfo = {
-      type: "local",
-      path: localPath,
-      name: localPath.split("/").pop() || "Local Repo",
     }
 
     setValidationStatus({
@@ -143,11 +108,11 @@ export default function RepositorySelector({
       message: "Local repository path accepted.",
       details: {
         type: "local",
-        path: localPath,
+        path: parsed.repository.path,
       },
     })
 
-    onRepositorySelect(repoInfo)
+    onRepositorySelect(parsed.repository)
   }
   return (
     <section className="px-4 py-6">
