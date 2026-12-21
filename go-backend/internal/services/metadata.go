@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"path"
 	"strings"
 
 	"github.com/gittuf/visualizer/go-backend/internal/logger"
@@ -76,4 +77,43 @@ func DecodeMetadataBlob(repoPath, commitHash, metadataFilename string) (models.M
 	}
 
 	return decodedJSON, nil
+}
+
+// LoadDelegatedPolicies returns the delegated policy files that targets.json
+// reaches through its delegations, keyed by rule file name. Each delegated
+// policy file is stored in the policy tree as metadata/<name>.json, named after
+// the rule that delegates to it. Rules that do not delegate to another policy
+// file have no such file and are skipped.
+func LoadDelegatedPolicies(repoPath, commitHash string, targets models.MetadataResponse) map[string]models.MetadataResponse {
+	delegated := map[string]models.MetadataResponse{}
+	pending := []models.MetadataResponse{targets}
+
+	for len(pending) > 0 {
+		ruleFile := pending[0]
+		pending = pending[1:]
+
+		for _, role := range buildPolicyRoles(ruleFile) {
+			name := role.name
+			if name == "" || name == allowRuleName || name == targetsRoleName || name == "root" {
+				continue
+			}
+			if _, loaded := delegated[name]; loaded {
+				continue
+			}
+			// A rule file name is a single path element under metadata/.
+			if name != path.Base(name) || name == "." || name == ".." || strings.Contains(name, "\\") {
+				continue
+			}
+
+			metadata, err := DecodeMetadataBlob(repoPath, commitHash, name+".json")
+			if err != nil {
+				continue
+			}
+
+			delegated[name] = metadata
+			pending = append(pending, metadata)
+		}
+	}
+
+	return delegated
 }
