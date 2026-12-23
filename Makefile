@@ -27,11 +27,9 @@ dev-frontend: ## Start the Next.js dev server on http://localhost:3000
 dev-backend: go-backend/.env ## Start the Go backend on http://localhost:8080
 	cd go-backend && $(GO) run cmd/server/main.go
 # The backend calls godotenv.Load() and exits if go-backend/.env is missing,
-# so create an empty one on demand. It is gitignored; add PORT=<port> to it
-# to override the default 8080.
+# so touch it on demand without overwriting existing values (e.g. PORT=9010).
 go-backend/.env:
-	@echo "# Created by 'make dev-backend' (the backend requires a .env to start)." > $@
-	@echo "# Add PORT=<port> here to override the default port 8080." >> $@
+	@touch $@
 build: build-frontend build-backend ## Build frontend and backend
 build-frontend: ## Build the Next.js production bundle
 	cd frontend && $(NPM) run build
