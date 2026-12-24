@@ -93,37 +93,6 @@ Fetches commits from the `refs/gittuf/policy` branch of a remote repository.
 
 #### POST `/metadata`
 
-Retrieves and decodes both `root.json` and `targets.json` from a specific commit in a remote repository.
-
-- **Request Body** (JSON):
-  ```json
-  {
-    "url": "https://github.com/user/repo.git",
-    "commit": "abc123..."
-  }
-  ```
-- **Response** (200 OK):
-  ```json
-  {
-    "root": {
-      // Decoded root metadata object
-    },
-    "targets": {
-      // Decoded targets metadata object
-    }
-  }
-  ```
-- **Error Response** (400/500):
-  ```json
-  {
-    "error": "Error message",
-    "code": 400,
-    "details": "Detailed error information"
-  }
-  ```
-
-#### POST `/metadata-single`
-
 Retrieves and decodes a single metadata blob from a specific commit in a remote repository.
 
 - **Request Body** (JSON):
@@ -215,37 +184,6 @@ Lists commits from the `refs/gittuf/policy` ref of a local Git repository.
   ```
 
 #### POST `/metadata-local`
-
-Retrieves and decodes both `root.json` and `targets.json` from a specific commit in a local repository.
-
-- **Request Body** (JSON):
-  ```json
-  {
-    "path": "/path/to/local/repo",
-    "commit": "abc123..."
-  }
-  ```
-- **Response** (200 OK):
-  ```json
-  {
-    "root": {
-      // Decoded root metadata object
-    },
-    "targets": {
-      // Decoded targets metadata object
-    }
-  }
-  ```
-- **Error Response** (400/500):
-  ```json
-  {
-    "error": "Error message",
-    "code": 400,
-    "details": "Detailed error information"
-  }
-  ```
-
-#### POST `/metadata-local-single`
 
 Retrieves and decodes a single metadata blob from a specific commit in a local repository.
 
