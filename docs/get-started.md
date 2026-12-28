@@ -8,22 +8,10 @@ manually.
 
 Ensure that you have [Docker] installed on your computer before proceeding.
 
-### Frontend
-
-```bash
-docker compose up --build
-# App at http://localhost:3000
-```
-
-### Backend
-
-```bash
-docker build -t visualizer-go-backend go-backend
-# Option A: keep default internal 8080 and map to host 5000 to match frontend defaults
-docker run --rm -p 5000:8080 visualizer-go-backend
-# Option B: run on port 5000 inside the container (uses PORT)
-docker run --rm -e PORT=5000 -p 5000:5000 visualizer-go-backend
-```
+- Run `docker compose up --build` from the repository root to start both services.
+- Frontend available at http://localhost:3000.
+- Backend available at http://localhost:8080.
+- Stop both services using `docker compose down`.
 
 ## Manual Setup
 
@@ -32,14 +20,14 @@ proceeding.
 
 ### Backend
 
-First, build start the backend:
+First, build and start the backend:
 
-Go (Gin) on port 5000:
+Go (Gin) on port 8080:
 
 ```bash
 cd go-backend
 go mod download
-PORT=5000 go run cmd/server/main.go
+PORT=8080 go run cmd/server/main.go
 ```
 
 ### Frontend
@@ -62,6 +50,7 @@ From the home page:
 1. Enter a repository:
    - Remote: full Git URL (e.g., `https://github.com/gittuf/gittuf.git`)
    - Local: absolute path to a local Git repo
+   > **Note:** When using Docker, local repositories must be mounted into the backend container. Use the repository's path inside the container instead of its host machine path.
 2. Click “Fetch Repository” to load commits.
 3. Explore tabs:
    - Commits — browse commit list
