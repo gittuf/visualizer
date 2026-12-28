@@ -3,7 +3,7 @@ module github.com/gittuf/visualizer/go-backend
 go 1.26.10
 
 require (
-	github.com/gin-contrib/cors v1.7.11
+	github.com/gin-contrib/cors v1.7.12
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-git/go-git/v5 v5.19.5
 	github.com/joho/godotenv v1.5.1
