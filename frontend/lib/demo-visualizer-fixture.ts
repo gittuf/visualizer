@@ -392,7 +392,7 @@ export const demoVisualizerData: DemoVisualizerData = {
       
     },
     metadata: {
-      policyFiles: ["Trust setup: root.json", "File rules: target.json"],
+      policyFiles: ["Trust setup: root.json", "File rules: targets.json"],
       status: {
         payloadDecoded: true,
         signaturesFound: "1 signature found",
@@ -403,8 +403,8 @@ export const demoVisualizerData: DemoVisualizerData = {
       summary: [
         { value: "3", label: "roles" },
         { value: "5", label: "principals" },
-        { value: "4", label: "File rules" },
-        { value: "1", label: "signatures" },
+        { value: "4", label: "file rules" },
+        { value: "1", label: "signature" },
       ],
     },
     settings: {
