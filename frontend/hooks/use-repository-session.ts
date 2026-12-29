@@ -8,6 +8,22 @@ import { RepositoryHandler, type RepositoryInfo } from "@/lib/repository-handler
 
 const repositorySessionKey = "visualizer:repository-session"
 
+interface PersistedRepositorySession {
+  repository: RepositoryInfo
+  isDemo?: boolean
+}
+
+function parsePersistedSession(raw: string): PersistedRepositorySession | null {
+  const parsed = JSON.parse(raw) as Partial<PersistedRepositorySession> & Partial<RepositoryInfo>
+  if (parsed.repository && typeof parsed.repository.path === "string") {
+    return { repository: parsed.repository, isDemo: Boolean(parsed.isDemo) }
+  }
+  if (typeof parsed.path === "string" && typeof parsed.name === "string" && parsed.type) {
+    return { repository: parsed as RepositoryInfo, isDemo: false }
+  }
+  return null
+}
+
 export function useRepositorySession() {
   const [isBootstrapping, setIsBootstrapping] = useState(true)
   const [isLoading, setIsLoading] = useState(false)
@@ -15,10 +31,11 @@ export function useRepositorySession() {
   const [pendingRepository, setPendingRepository] = useState<RepositoryInfo | null>(null)
   const [currentRepository, setCurrentRepository] = useState<RepositoryInfo | null>(null)
   const [currentRepositoryData, setCurrentRepositoryData] = useState<DemoVisualizerData | null>(null)
+  const [isDemoSession, setIsDemoSession] = useState(false)
   const [repositoryHandler] = useState(() => new RepositoryHandler())
   const showRepositorySelector = !isBootstrapping && !currentRepositoryData
 
-  const persistRepositorySession = (repository: RepositoryInfo | null) => {
+  const persistRepositorySession = useCallback((repository: RepositoryInfo | null, isDemo = false) => {
     if (typeof window === "undefined") return
 
     if (!repository) {
@@ -26,21 +43,23 @@ export function useRepositorySession() {
       return
     }
 
-    window.localStorage.setItem(repositorySessionKey, JSON.stringify(repository))
-  }
+    const payload: PersistedRepositorySession = { repository, isDemo }
+    window.localStorage.setItem(repositorySessionKey, JSON.stringify(payload))
+  }, [])
 
-  const handleTryDemo = async (onSuccess?: () => void) => {
+  const handleTryDemo = useCallback(async (onSuccess?: () => void) => {
     const demoRepository: RepositoryInfo = demoVisualizerData.repository
 
     setPendingRepository(demoRepository)
     setCurrentRepository(demoRepository)
     setCurrentRepositoryData(demoVisualizerData)
+    setIsDemoSession(true)
     setIsLoading(true)
     setError("")
 
     try {
       await repositoryHandler.setRepository(demoRepository)
-      persistRepositorySession(demoRepository)
+      persistRepositorySession(demoRepository, true)
       if (onSuccess) onSuccess()
     } catch (err) {
       setError(`Failed to load demo data: ${err instanceof Error ? err.message : "Unknown error"}`)
@@ -48,12 +67,13 @@ export function useRepositorySession() {
       setPendingRepository(null)
       setIsLoading(false)
     }
-  }
+  }, [persistRepositorySession, repositoryHandler])
 
   const handleRepositorySelect = useCallback(async (repoInfo: RepositoryInfo, onSuccess?: () => void) => {
     setPendingRepository(repoInfo)
     setCurrentRepository(null)
     setCurrentRepositoryData(null)
+    setIsDemoSession(false)
     setIsLoading(true)
     setError("")
 
@@ -67,7 +87,7 @@ export function useRepositorySession() {
       )
       setCurrentRepository(repoInfo)
       setCurrentRepositoryData(workspaceData)
-      persistRepositorySession(repoInfo)
+      persistRepositorySession(repoInfo, false)
       if (onSuccess) onSuccess()
     } catch (err) {
       setCurrentRepository(null)
@@ -77,10 +97,15 @@ export function useRepositorySession() {
       setPendingRepository(null)
       setIsLoading(false)
     }
-  }, [repositoryHandler])
+  }, [persistRepositorySession, repositoryHandler])
 
   const handleRepositoryRefresh = async () => {
     if (!currentRepository) return
+    if (isDemoSession) {
+      setCurrentRepositoryData(demoVisualizerData)
+      setError("")
+      return
+    }
 
     setIsLoading(true)
     setError("")
@@ -108,6 +133,7 @@ export function useRepositorySession() {
     setPendingRepository(null)
     setCurrentRepository(null)
     setCurrentRepositoryData(null)
+    setIsDemoSession(false)
     persistRepositorySession(null)
   }
 
@@ -122,10 +148,20 @@ export function useRepositorySession() {
     }
 
     try {
-      const repository = JSON.parse(savedRepository) as RepositoryInfo
+      const session = parsePersistedSession(savedRepository)
+      if (!session) {
+        window.localStorage.removeItem(repositorySessionKey)
+        queueMicrotask(() => {
+          setIsBootstrapping(false)
+        })
+        return
+      }
 
       queueMicrotask(() => {
-        void handleRepositorySelect(repository).finally(() => {
+        const restore = session.isDemo
+          ? handleTryDemo()
+          : handleRepositorySelect(session.repository)
+        void restore.finally(() => {
           setIsBootstrapping(false)
         })
       })
@@ -135,7 +171,7 @@ export function useRepositorySession() {
         setIsBootstrapping(false)
       })
     }
-  }, [handleRepositorySelect])
+  }, [handleRepositorySelect, handleTryDemo])
 
   return {
     currentRepositoryData,
