@@ -145,5 +145,7 @@ func QueryPolicy(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, services.QueryPolicy(root, targets, req.Branch, req.ChangedPath))
+	delegated := services.LoadDelegatedPolicies(repoPath, req.Commit, targets)
+
+	c.JSON(http.StatusOK, services.QueryPolicyWithDelegations(root, targets, delegated, req.Branch, req.ChangedPath))
 }

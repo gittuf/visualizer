@@ -10,53 +10,103 @@ import (
 	"github.com/gittuf/visualizer/go-backend/internal/models"
 )
 
-type policyData struct {
-	principalNames map[string]string
-	roles          []policyRole
-}
-
 type policyRole struct {
 	name         string
 	paths        []string
 	principalIDs []string
 	threshold    int
+	terminating  bool
 }
 
+const (
+	allowRuleName   = "gittuf-allow-rule"
+	targetsRoleName = "targets"
+)
+
 func QueryPolicy(root, targets models.MetadataResponse, branch, changedPath string) models.PolicyQueryResponse {
-	data := buildPolicyData(root, targets)
+	return QueryPolicyWithDelegations(root, targets, nil, branch, changedPath)
+}
+
+// QueryPolicyWithDelegations answers a policy query the way gittuf's
+// FindVerifiersForPath does. delegated maps the name of each delegated policy
+// file to its decoded metadata. The rules of every rule file are walked depth
+// first, the last rule of each file (the allow rule) is never treated as a
+// verifier, and a delegated policy file is only entered through a rule that
+// matches the queried path.
+func QueryPolicyWithDelegations(root, targets models.MetadataResponse, delegated map[string]models.MetadataResponse, branch, changedPath string) models.PolicyQueryResponse {
+	principalNames := buildPolicyPrincipalNames(root, targets)
+	for _, metadata := range delegated {
+		addPolicyPrincipalNames(principalNames, metadata)
+	}
+
 	matchedRule := changedPath
 	requiredApprovals := 0
 	authorizedUsers := []string{}
 	hasSpecificMatch := false
+	allowRuleMatched := false
+	allowRuleApprovals := 0
 
-	for _, role := range data.roles {
-		if !roleMatches(role, branch, changedPath) {
-			continue
-		}
+	ruleFileGroups := [][]policyRole{buildPolicyRoles(targets)}
+	seenRuleFiles := map[string]bool{targetsRoleName: true}
 
-		isDefaultAllowRule := role.name == "gittuf-allow-rule"
-		if role.name != "" && (!hasSpecificMatch || !isDefaultAllowRule) {
-			matchedRule = role.name
-			if !isDefaultAllowRule {
-				hasSpecificMatch = true
+	for len(ruleFileGroups) > 0 {
+		ruleFile := ruleFileGroups[0]
+		ruleFileGroups = ruleFileGroups[1:]
+
+		// The allow rule closes every rule file, so only the rules before it
+		// can protect a path.
+		rules := ruleFile
+		if len(rules) > 0 {
+			allowRule := rules[len(rules)-1]
+			rules = rules[:len(rules)-1]
+			if allowRule.name == allowRuleName && roleMatches(allowRule, branch, changedPath) {
+				allowRuleMatched = true
+				allowRuleApprovals = allowRule.threshold
 			}
 		}
 
-		if role.threshold > requiredApprovals {
-			requiredApprovals = role.threshold
-		}
-
-		if isDefaultAllowRule && len(role.principalIDs) == 0 {
-			authorizedUsers = append(authorizedUsers, "Anyone")
-			continue
-		}
-
-		for _, principalID := range role.principalIDs {
-			if principalID == "" {
+		for _, role := range rules {
+			if !roleMatches(role, branch, changedPath) {
 				continue
 			}
-			authorizedUsers = append(authorizedUsers, data.principalNames[principalID])
+
+			hasSpecificMatch = true
+			if role.name != "" {
+				matchedRule = role.name
+			}
+
+			if role.threshold > requiredApprovals {
+				requiredApprovals = role.threshold
+			}
+
+			for _, principalID := range role.principalIDs {
+				if principalID == "" {
+					continue
+				}
+				authorizedUsers = append(authorizedUsers, principalNames[principalID])
+			}
+
+			delegatedMetadata, isDelegated := delegated[role.name]
+			if !isDelegated || seenRuleFiles[role.name] {
+				continue
+			}
+			seenRuleFiles[role.name] = true
+
+			// Put the delegated rule file in front so it is searched depth first.
+			ruleFileGroups = append([][]policyRole{buildPolicyRoles(delegatedMetadata)}, ruleFileGroups...)
+
+			if role.terminating {
+				// A terminating delegation stops the search in this rule file.
+				break
+			}
 		}
+	}
+
+	// Only a path that no rule protects falls through to the allow rule.
+	if !hasSpecificMatch && allowRuleMatched {
+		matchedRule = allowRuleName
+		requiredApprovals = allowRuleApprovals
+		authorizedUsers = append(authorizedUsers, "Anyone")
 	}
 
 	return models.PolicyQueryResponse{
@@ -64,13 +114,6 @@ func QueryPolicy(root, targets models.MetadataResponse, branch, changedPath stri
 		MatchedRule:       matchedRule,
 		RequiredApprovals: requiredApprovals,
 		AuthorizedUsers:   uniquePolicyStrings(authorizedUsers),
-	}
-}
-
-func buildPolicyData(root, targets models.MetadataResponse) policyData {
-	return policyData{
-		principalNames: buildPolicyPrincipalNames(root, targets),
-		roles:          buildPolicyRoles(targets),
 	}
 }
 
@@ -149,6 +192,7 @@ func buildPolicyRoles(targets models.MetadataResponse) []policyRole {
 			paths:        getPolicyPaths(roleMap),
 			principalIDs: getPolicyPrincipalIDs(roleMap),
 			threshold:    getPolicyThreshold(roleMap),
+			terminating:  asPolicyBool(roleMap["terminating"]),
 		})
 	}
 
@@ -164,7 +208,13 @@ func buildPolicyPrincipalNames(root, targets models.MetadataResponse) map[string
 		}
 	}
 
-	delegations, _ := targets["delegations"].(map[string]interface{})
+	addPolicyPrincipalNames(names, targets)
+
+	return names
+}
+
+func addPolicyPrincipalNames(names map[string]string, metadata models.MetadataResponse) {
+	delegations, _ := metadata["delegations"].(map[string]interface{})
 	if principals, ok := delegations["principals"].(map[string]interface{}); ok {
 		for principalID, principalValue := range principals {
 			name := principalID
@@ -176,8 +226,6 @@ func buildPolicyPrincipalNames(root, targets models.MetadataResponse) map[string
 			names[principalID] = name
 		}
 	}
-
-	return names
 }
 
 func getPolicyPaths(role map[string]interface{}) []string {
@@ -235,6 +283,11 @@ func getPolicyPrincipalIDs(role map[string]interface{}) []string {
 func getPolicyThreshold(role map[string]interface{}) int {
 	threshold, _ := role["threshold"].(float64)
 	return int(threshold)
+}
+
+func asPolicyBool(value interface{}) bool {
+	boolValue, _ := value.(bool)
+	return boolValue
 }
 
 func asPolicyString(value interface{}) string {

@@ -40,7 +40,7 @@ func TestQueryPolicyUsesNormalizedRoles(t *testing.T) {
 	if response.RequiredApprovals != 2 {
 		t.Fatalf("RequiredApprovals = %d, want %d", response.RequiredApprovals, 2)
 	}
-	if len(response.AuthorizedUsers) != 2 || response.AuthorizedUsers[0] != "alice" || response.AuthorizedUsers[1] != "Anyone" {
-		t.Fatalf("AuthorizedUsers = %#v, want %#v", response.AuthorizedUsers, []string{"alice", "Anyone"})
+	if len(response.AuthorizedUsers) != 1 || response.AuthorizedUsers[0] != "alice" {
+		t.Fatalf("AuthorizedUsers = %#v, want %#v", response.AuthorizedUsers, []string{"alice"})
 	}
 }
