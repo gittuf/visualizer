@@ -104,7 +104,7 @@ export function WorkspaceDetailContent({
       return (
         <DetailPanelPolicyQuery
           repository={repository}
-          commitHash={workspaceData?.commits[0]?.hash}
+          commitHash={selectedHistoryCommitHash || workspaceData?.commits[0]?.hash}
           workspaceData={workspaceData}
           searchQuery={searchQuery}
           selectedBranch={selectedBranch}
