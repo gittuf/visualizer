@@ -63,12 +63,15 @@ function getRolePrincipalIds(role: Record<string, unknown>) {
   ).map(readPrincipalRef).filter(Boolean)
 }
 
-function formatVersionLabel(commit: Commit) {
-  const dateLabel = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(commit.date))
+export function formatVersionLabel(commit: Commit) {
+  const parsedDate = new Date(commit.date)
+  const dateLabel = Number.isNaN(parsedDate.getTime())
+    ? commit.date || "Unknown date"
+    : new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }).format(parsedDate)
 
   return `${commit.hash.slice(0, 7)} • ${dateLabel} • ${commit.message || "Policy update"}`
 }

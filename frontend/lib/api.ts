@@ -9,18 +9,23 @@ interface ApiErrorResponse {
 }
 
 async function readApiError(response: Response, fallback: string): Promise<Error> {
+  const rawBody = await response.text()
+  if (!rawBody) {
+    return new Error(fallback)
+  }
+
   try {
-    const error = (await response.json()) as ApiErrorResponse
+    const error = JSON.parse(rawBody) as ApiErrorResponse
     const message = [error.error, error.details].filter(Boolean).join(": ")
     return new Error(message || fallback)
   } catch {
-    const text = await response.text()
-    return new Error(text || fallback)
+    return new Error(rawBody.trim() || fallback)
   }
 }
 
 export async function fetchCommits(pathOrUrl: string): Promise<Commit[]> {
-  const isRemote = pathOrUrl.startsWith("http")
+  const normalizedTarget = pathOrUrl.trim()
+  const isRemote = normalizedTarget.startsWith("http")
   const endpoint = isRemote ? "/commits" : "/commits-local"
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -28,7 +33,7 @@ export async function fetchCommits(pathOrUrl: string): Promise<Commit[]> {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(isRemote ? { url: pathOrUrl } : { path: pathOrUrl }),
+    body: JSON.stringify(isRemote ? { url: normalizedTarget } : { path: normalizedTarget }),
   })
 
   if (!response.ok) {
@@ -43,7 +48,8 @@ export async function fetchMetadata(
   commit: string,
   file: string
 ): Promise<unknown> {
-  const isRemote = pathOrUrl.startsWith("http")
+  const normalizedTarget = pathOrUrl.trim()
+  const isRemote = normalizedTarget.startsWith("http")
   const endpoint = isRemote ? "/metadata" : "/metadata-local"
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -52,8 +58,8 @@ export async function fetchMetadata(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(isRemote
-      ? { url: pathOrUrl, commit, file }
-      : { path: pathOrUrl, commit, file }),
+      ? { url: normalizedTarget, commit, file }
+      : { path: normalizedTarget, commit, file }),
   })
 
   if (!response.ok) {
@@ -69,7 +75,8 @@ export async function queryPolicy(
   branch: string,
   changedPath: string,
 ): Promise<PolicyQueryResult> {
-  const isRemote = pathOrUrl.startsWith("http")
+  const normalizedTarget = pathOrUrl.trim()
+  const isRemote = normalizedTarget.startsWith("http")
   const endpoint = isRemote ? "/policy-query" : "/policy-query-local"
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -78,8 +85,8 @@ export async function queryPolicy(
       "Content-Type": "application/json",
     },
     body: JSON.stringify(isRemote
-      ? { url: pathOrUrl, commit, branch, changedPath }
-      : { path: pathOrUrl, commit, branch, changedPath }),
+      ? { url: normalizedTarget, commit, branch, changedPath }
+      : { path: normalizedTarget, commit, branch, changedPath }),
   })
 
   if (!response.ok) {
