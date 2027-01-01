@@ -26,11 +26,7 @@ Both backends expose the same core endpoints. The Go backend also includes a
     - body: `{ "url": "https://github.com/user/repo.git" }`
     - returns: array of commits `[{ hash, message, author, date }]`
   - `POST /metadata`
-    - body: `{ "url": "...", "commit": "<sha>" }`
-    - returns: decoded `root.json` and `targets.json` metadata for the
-      specified commit
-  - `POST /metadata-single`
-    - body: `{ "url": "...", "commit": "<sha>", "file": "root.json|targets.json" }`
+    - body: `{ "url": "...", "commit": "<sha>", "file": "root.json" }`
     - returns: decoded metadata JSON from `metadata/<file>` at the specified
       commit
   - `POST /policy-query`
@@ -43,11 +39,7 @@ Both backends expose the same core endpoints. The Go backend also includes a
     - body: `{ "path": "/absolute/path/to/local/repo" }`
     - returns: array of commits from `refs/gittuf/policy`
   - `POST /metadata-local`
-    - body: `{ "path": "...", "commit": "<sha>" }`
-    - returns: decoded `root.json` and `targets.json` metadata for the
-      specified commit
-  - `POST /metadata-local-single`
-    - body: `{ "path": "...", "commit": "<sha>", "file": "root.json|targets.json" }`
+    - body: `{ "path": "...", "commit": "<sha>", "file": "targets.json" }`
     - returns: decoded metadata JSON from `metadata/<file>` at the specified
       commit
   - `POST /policy-query-local`

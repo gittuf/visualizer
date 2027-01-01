@@ -26,7 +26,17 @@ func main() {
 	logger.Initialize()
 	defer logger.Sync()
 
-	// Initialize Gin router
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	if err := newRouter().Run(":" + port); err != nil {
+		logger.Sugar.Fatal(err)
+	}
+}
+
+func newRouter() *gin.Engine {
 	router := gin.Default()
 
 	// CORS configuration for React frontend
@@ -39,6 +49,8 @@ func main() {
 	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
 	router.Use(cors.New(config))
 
+	router.GET("/health", handlers.Health)
+
 	// Remote repository endpoints
 	router.POST("/commits", handlers.ListCommits)
 	router.POST("/metadata", handlers.GetMetadata)
@@ -49,12 +61,5 @@ func main() {
 	router.POST("/metadata-local", handlers.GetMetadataLocal)
 	router.POST("/policy-query-local", handlers.QueryPolicyLocal)
 
-	port := os.Getenv("PORT")
-	if port == "" {
-		port = "8080"
-	}
-
-	if err := router.Run(":" + port); err != nil {
-		logger.Sugar.Fatal(err)
-	}
+	return router
 }
